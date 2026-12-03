@@ -8,6 +8,9 @@
 // Pastikan zona waktu sudah diatur
 date_default_timezone_set('Asia/Jakarta');
 
+require_once __DIR__ . '/../config/database.php';
+loadDotEnv(__DIR__ . '/../../.env');
+
 /**
  * Mengembalikan daftar origin yang diizinkan untuk CORS.
  * Dapat dikonfigurasi melalui environment variable ALLOWED_ORIGINS (dipisah koma).

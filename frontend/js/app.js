@@ -900,6 +900,13 @@ async function handleLogout() {
 
 function initLoginPage() {
     const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const forgotForm = document.getElementById('forgotForm');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const btnShowForgot = document.getElementById('btnShowForgot');
+    const btnBackToLogin = document.getElementById('btnBackToLogin');
+
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
     const btnLogin = document.getElementById('btnLogin');
@@ -908,8 +915,33 @@ function initLoginPage() {
     const loginBtnText = document.getElementById('loginBtnText');
     const loginAlert = document.getElementById('loginAlert');
     const loginAlertText = document.getElementById('loginAlertText');
+    const loginSuccessAlert = document.getElementById('loginSuccessAlert');
+    const loginSuccessText = document.getElementById('loginSuccessText');
     const btnTogglePassword = document.getElementById('btnTogglePassword');
     const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    function switchAuthView(view) {
+        hideLoginError();
+        hideLoginSuccess();
+        if (loginForm) loginForm.classList.toggle('d-none', view !== 'login');
+        if (registerForm) registerForm.classList.toggle('d-none', view !== 'register');
+        if (forgotForm) forgotForm.classList.toggle('d-none', view !== 'forgot');
+
+        if (tabLogin && tabRegister) {
+            const isRegister = view === 'register';
+            tabLogin.className = isRegister
+                ? 'btn btn-sm btn-link text-decoration-none text-secondary fw-semibold flex-fill rounded-2'
+                : 'btn btn-sm btn-success fw-semibold flex-fill rounded-2';
+            tabRegister.className = isRegister
+                ? 'btn btn-sm btn-success fw-semibold flex-fill rounded-2'
+                : 'btn btn-sm btn-link text-decoration-none text-secondary fw-semibold flex-fill rounded-2';
+        }
+    }
+
+    if (tabLogin) tabLogin.addEventListener('click', () => switchAuthView('login'));
+    if (tabRegister) tabRegister.addEventListener('click', () => switchAuthView('register'));
+    if (btnShowForgot) btnShowForgot.addEventListener('click', () => switchAuthView('forgot'));
+    if (btnBackToLogin) btnBackToLogin.addEventListener('click', () => switchAuthView('login'));
 
     // 1. Cek jika sesi sudah aktif, langsung alihkan ke index.html
     fetch(`${API_BASE}/check_session.php?t=${Date.now()}`, { credentials: 'include' })
@@ -991,6 +1023,7 @@ function initLoginPage() {
     }
 
     function showLoginError(msg) {
+        hideLoginSuccess();
         if (loginAlert && loginAlertText) {
             loginAlertText.textContent = msg;
             loginAlert.classList.remove('d-none');
@@ -1001,5 +1034,115 @@ function initLoginPage() {
         if (loginAlert) {
             loginAlert.classList.add('d-none');
         }
+    }
+
+    function showLoginSuccess(msg) {
+        hideLoginError();
+        if (loginSuccessAlert && loginSuccessText) {
+            loginSuccessText.textContent = msg;
+            loginSuccessAlert.classList.remove('d-none');
+        }
+    }
+
+    function hideLoginSuccess() {
+        if (loginSuccessAlert) {
+            loginSuccessAlert.classList.add('d-none');
+        }
+    }
+
+    // 4. Handler Buat Akun (Register)
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const regUsername = document.getElementById('regUsername').value.trim();
+            const regEmail = document.getElementById('regEmail').value.trim();
+            const regPassword = document.getElementById('regPassword').value;
+            const regRecoveryCode = document.getElementById('regRecoveryCode').value.trim();
+            const btnRegister = document.getElementById('btnRegister');
+            const regBtnSpinner = document.getElementById('regBtnSpinner');
+            const regBtnText = document.getElementById('regBtnText');
+
+            btnRegister.disabled = true;
+            if (regBtnSpinner) regBtnSpinner.classList.remove('d-none');
+            if (regBtnText) regBtnText.textContent = 'Mendaftarkan...';
+            hideLoginError();
+
+            try {
+                const response = await fetch(`${API_BASE}/register.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username: regUsername,
+                        email: regEmail,
+                        password: regPassword,
+                        recovery_code: regRecoveryCode
+                    })
+                });
+                const result = await response.json();
+                if (response.ok && result.status === 'success') {
+                    registerForm.reset();
+                    switchAuthView('login');
+                    if (usernameInput) usernameInput.value = regUsername;
+                    showLoginSuccess(result.message || 'Akun berhasil dibuat! Silakan login.');
+                } else {
+                    showLoginError(result.message || 'Gagal mendaftarkan akun.');
+                }
+            } catch (err) {
+                showLoginError('Gagal terhubung ke server pendaftaran.');
+            } finally {
+                btnRegister.disabled = false;
+                if (regBtnSpinner) regBtnSpinner.classList.add('d-none');
+                if (regBtnText) regBtnText.textContent = 'Daftar Akun Baru';
+            }
+        });
+    }
+
+    // 5. Handler Lupa Password (Forgot Password)
+    if (forgotForm) {
+        forgotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const forgotUsername = document.getElementById('forgotUsername').value.trim();
+            const forgotEmail = document.getElementById('forgotEmail').value.trim();
+            const forgotRecoveryCode = document.getElementById('forgotRecoveryCode').value.trim();
+            const forgotNewPassword = document.getElementById('forgotNewPassword').value;
+            const btnForgot = document.getElementById('btnForgot');
+            const forgotBtnSpinner = document.getElementById('forgotBtnSpinner');
+            const forgotBtnText = document.getElementById('forgotBtnText');
+
+            btnForgot.disabled = true;
+            if (forgotBtnSpinner) forgotBtnSpinner.classList.remove('d-none');
+            if (forgotBtnText) forgotBtnText.textContent = 'Memproses...';
+            hideLoginError();
+
+            try {
+                const response = await fetch(`${API_BASE}/forgot_password.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username: forgotUsername,
+                        email: forgotEmail,
+                        recovery_code: forgotRecoveryCode,
+                        new_password: forgotNewPassword
+                    })
+                });
+                const result = await response.json();
+                if (response.ok && result.status === 'success') {
+                    forgotForm.reset();
+                    switchAuthView('login');
+                    if (usernameInput) usernameInput.value = forgotUsername;
+                    showLoginSuccess(result.message || 'Password berhasil diperbarui! Silakan login.');
+                } else {
+                    showLoginError(result.message || 'Gagal mereset password.');
+                }
+            } catch (err) {
+                showLoginError('Gagal terhubung ke server pemulihan akun.');
+            } finally {
+                btnForgot.disabled = false;
+                if (forgotBtnSpinner) forgotBtnSpinner.classList.add('d-none');
+                if (forgotBtnText) forgotBtnText.textContent = 'Reset Password';
+            }
+        });
     }
 }

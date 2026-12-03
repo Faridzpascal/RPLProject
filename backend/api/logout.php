@@ -11,6 +11,15 @@ require_once __DIR__ . '/../helpers/auth_check.php';
 sendCorsHeaders();
 handleCorsPreflight();
 
+if (($_SERVER['REQUEST_METHOD'] ?? 'POST') !== 'POST') {
+    http_response_code(405);
+    echo json_encode([
+        "status"  => "error",
+        "message" => "Metode HTTP tidak diizinkan. Gunakan POST."
+    ], JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
 // Inisialisasi session jika belum aktif
 startAppSession();
 

@@ -4,13 +4,6 @@
 -- Dibuat untuk: Monitoring & Kontrol Penyiraman Tanaman Berbasis IoT
 -- ===================================================================
 
-
--- 1. Buat Database jika belum ada dan pilih database
-CREATE DATABASE IF NOT EXISTS `smart_plant_db`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-USE `smart_plant_db`;
-
 -- 2. Hapus Tabel Lama jika ada (Urutan foreign key aman)
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `sensor_logs`;
@@ -51,7 +44,9 @@ CREATE TABLE `sensor_logs` (
 CREATE TABLE `users` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `username` VARCHAR(50) NOT NULL UNIQUE COMMENT 'Username unik akun web dashboard',
+    `email` VARCHAR(120) NULL UNIQUE COMMENT 'Email pengguna untuk pemulihan akun',
     `password` VARCHAR(255) NOT NULL COMMENT 'Password yang di-hash dengan password_hash() / BCRYPT',
+    `recovery_code_hash` VARCHAR(255) NULL COMMENT 'Hash kode pemulihan untuk fitur lupa password',
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Waktu akun dibuat'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

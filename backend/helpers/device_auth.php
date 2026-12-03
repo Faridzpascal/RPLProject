@@ -4,6 +4,9 @@
  * Smart Plant Dashboard - University RPL IoT Project
  */
 
+require_once __DIR__ . '/../config/database.php';
+loadDotEnv(__DIR__ . '/../../.env');
+
 /**
  * Mengambil API Key perangkat yang dikonfigurasi melalui environment variable DEVICE_API_KEY.
  * Pada lingkungan lokal tanpa env var, gunakan kunci pengembangan default yang harus diganti saat deploy.

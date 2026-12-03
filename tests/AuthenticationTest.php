@@ -8,6 +8,7 @@
 require_once __DIR__ . '/TestCase.php';
 require_once __DIR__ . '/../backend/helpers/auth_check.php';
 require_once __DIR__ . '/../backend/helpers/rate_limiter.php';
+require_once __DIR__ . '/../backend/helpers/user_auth.php';
 
 class AuthenticationTest extends TestCase {
 
@@ -106,5 +107,39 @@ class AuthenticationTest extends TestCase {
             clearLoginRateLimit($key, $tmpDir);
             @rmdir($tmpDir);
         }
+    }
+
+    public function testRegistrationAndPasswordResetValidation(): void {
+        $this->assertEquals(
+            null,
+            validateRegistrationInput('petani_01', 'petani@example.com', 'KuatSekali123!', 'PIN998877'),
+            'Input registrasi valid harus lolos tanpa error'
+        );
+        $this->assertTrue(
+            validateRegistrationInput('ab', 'petani@example.com', 'KuatSekali123!', 'PIN998877') !== null,
+            'Username terlalu pendek (< 3) harus ditolak'
+        );
+        $this->assertTrue(
+            validateRegistrationInput('petani_01', 'bukan-email', 'KuatSekali123!', 'PIN998877') !== null,
+            'Email tidak valid harus ditolak'
+        );
+        $this->assertTrue(
+            validateRegistrationInput('petani_01', 'petani@example.com', '12345', 'PIN998877') !== null,
+            'Password < 8 karakter harus ditolak'
+        );
+        $this->assertTrue(
+            validateRegistrationInput('petani_01', 'petani@example.com', 'KuatSekali123!', '123') !== null,
+            'Kode pemulihan < 6 karakter harus ditolak'
+        );
+
+        $this->assertEquals(
+            null,
+            validatePasswordResetInput('petani_01', 'petani@example.com', 'PIN998877', 'PasswordBaru123!'),
+            'Input reset password valid harus lolos tanpa error'
+        );
+        $this->assertTrue(
+            validatePasswordResetInput('petani_01', 'petani@example.com', 'PIN998877', 'pendek') !== null,
+            'Password baru < 8 karakter harus ditolak'
+        );
     }
 }
