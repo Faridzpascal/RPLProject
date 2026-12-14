@@ -1,0 +1,16 @@
+.git
+.github
+.vscode
+.env
+.env.*
+!.env.example
+tests
+esp32
+demo.mp4
+generate_demo_video.py
+issue.md
+checklist_mvp.md
+checklist_mvp.,md
+HowToRun.md
+README.md
+"h origin main"

@@ -97,6 +97,15 @@ class Database {
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
+        $useSsl = strtolower($this->env('DB_SSL', 'false')) === 'true';
+        if ($useSsl) {
+            $sslCa = $this->env('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt');
+            if ($sslCa !== '' && is_file($sslCa)) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            }
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        }
+
         try {
             $this->conn = new PDO($dsn, $this->username, $this->password, $options);
             $this->conn->exec("SET time_zone = '+07:00'");
