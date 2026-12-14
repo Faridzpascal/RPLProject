@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+Allow: /frontend/
+Allow: /llms.txt
+Disallow: /backend/
+Disallow: /tests/
+Disallow: /esp32/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://dotted-darkgoldenrod-bear-49.hostingersite.com/sitemap.xml

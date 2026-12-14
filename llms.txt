@@ -1,0 +1,14 @@
+# Smart Plant Dashboard - IoT Soil Moisture & Irrigation System
+
+> Smart Plant Dashboard adalah aplikasi web Internet of Things (IoT) berbasis PHP 8, MySQL, dan mikrokontroler ESP32 untuk memantau kelembapan tanah tanaman secara real-time dan mengendalikan pompa penyiraman otomatis maupun manual.
+
+## Ringkasan Fitur Utama
+- **Monitoring Kelembapan Tanah Real-Time:** Membaca sensor kapasitif soil moisture dari ESP32 setiap 5 detik dengan visualisasi radial gauge dan grafik tren (Chart.js).
+- **Otomatisasi Penyiraman (Mode AUTO):** Menyalakan pompa air otomatis saat kelembapan tanah di bawah 35% dan mematikannya saat kelembapan mencukupi.
+- **Kontrol Manual & Safety Guard (Mode MANUAL):** Mengendalikan pompa air langsung dari dashboard web dengan pengaman agar tidak bentrok dengan mode otomatis.
+- **Konektivitas & Deteksi Heartbeat ESP32:** Memantau status online/offline perangkat ESP32 dan riwayat 10 log sensor terbaru.
+- **Integrasi Hybrid ESP RainMaker (Google Home):** Mendukung kontrol suara Google Home selain dashboard web.
+
+## Halaman Publik
+- [Login & Pendaftaran Akun](https://dotted-darkgoldenrod-bear-49.hostingersite.com/frontend/login.html): Halaman autentikasi, pembuatan akun baru, dan pemulihan kata sandi.
+- [Dashboard Monitoring](https://dotted-darkgoldenrod-bear-49.hostingersite.com/frontend/index.html): Antarmuka utama pemantauan telemetri dan kontrol pompa IoT.

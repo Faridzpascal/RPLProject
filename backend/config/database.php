@@ -46,8 +46,9 @@ function loadDotEnv(string $envPath): void {
         }
 
         if (getenv($key) === false && !array_key_exists($key, $_ENV)) {
-            putenv("{$key}={$val}");
+            @putenv("{$key}={$val}");
             $_ENV[$key] = $val;
+            $_SERVER[$key] = $val;
         }
     }
 }
@@ -108,7 +109,11 @@ class Database {
 
         try {
             $this->conn = new PDO($dsn, $this->username, $this->password, $options);
-            $this->conn->exec("SET time_zone = '+07:00'");
+            try {
+                $this->conn->exec("SET time_zone = '+07:00'");
+            } catch (PDOException $tzEx) {
+                // Abaikan jika server MySQL membatasi perubahan time_zone sesi
+            }
         } catch (PDOException $e) {
             error_log('[Database Connection Error] ' . $e->getMessage());
             http_response_code(500);
